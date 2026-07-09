@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal Coffee Roasters — Small-Batch, Shore-Roasted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens ===== */
+  :root{
+    --tide:      #0B3D3E;   /* deep teal-green, primary dark */
+    --roast:     #4A2E22;   /* coffee brown */
+    --foam:      #F3ECE1;   /* warm cream background */
+    --kelp:      #6B8F71;   /* muted green accent */
+    --coral:     #E4623D;   /* CTA accent, used sparingly */
+    --ink:       #1B1B18;
+    --line:      rgba(11,61,62,0.14);
+
+    --font-display: 'Fraunces', serif;
+    --font-body:    'Work Sans', sans-serif;
+    --font-mono:    'JetBrains Mono', monospace;
+
+    --space-1: clamp(0.5rem, 0.4rem + 0.4vw, 0.75rem);
+    --space-2: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+    --space-3: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem);
+    --space-4: clamp(3rem, 2.2rem + 3vw, 5.5rem);
+
+    --radius: 14px;
+    --container: 1180px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--foam);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.08rem);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{ max-width:100%; display:block; }
+  a{ color:inherit; }
+  .wrap{
+    width:100%;
+    max-width:var(--container);
+    margin-inline:auto;
+    padding-inline: var(--space-2);
+  }
+  h1,h2,h3{
+    font-family:var(--font-display);
+    font-weight:700;
+    line-height:1.05;
+    margin:0;
+    color:var(--tide);
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--kelp);
+    display:flex;
+    align-items:center;
+    gap:0.5em;
+  }
+  .eyebrow::before{
+    content:"";
+    width:1.4em; height:1px;
+    background:var(--kelp);
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5em;
+    font-family:var(--font-mono);
+    font-size:0.82rem;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:0.9em 1.5em;
+    border-radius:100px;
+    border:1px solid var(--tide);
+    color:var(--tide);
+    background:transparent;
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); }
+  .btn--solid{
+    background:var(--tide);
+    color:var(--foam);
+    border-color:var(--tide);
+  }
+  .btn--solid:hover{ background:#0e4d4e; }
+  .btn--coral{
+    background:var(--coral);
+    border-color:var(--coral);
+    color:var(--foam);
+  }
+  .btn--coral:hover{ background:#cf5230; }
+
+  /* ===== Header / Nav ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(243,236,225,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-block: var(--space-1);
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.3rem;
+    color:var(--tide);
+    text-decoration:none;
+    display:flex;
+    align-items:baseline;
+    gap:0.35em;
+  }
+  .logo span{
+    font-family:var(--font-mono);
+    font-size:0.6rem;
+    font-weight:400;
+    color:var(--kelp);
+    letter-spacing:0.12em;
+  }
+  .nav-links{
+    display:flex;
+    gap: var(--space-3);
+    list-style:none;
+    margin:0; padding:0;
+    font-family:var(--font-mono);
+    font-size:0.85rem;
+    letter-spacing:0.02em;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--ink);
+    position:relative;
+    padding-bottom:3px;
+  }
+  .nav-links a::after{
+    content:"";
+    position:absolute; left:0; right:100%; bottom:0;
+    height:1px; background:var(--coral);
+    transition:right .2s ease;
+  }
+  .nav-links a:hover::after{ right:0; }
+  .nav-cta{ display:flex; align-items:center; gap:var(--space-2); }
+
+  .hamburger{
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    width:44px; height:44px;
+    border:1px solid var(--tide);
+    border-radius:10px;
+    background:none;
+    cursor:pointer;
+    padding:0;
+  }
+  .hamburger span{
+    width:20px; height:2px;
+    background:var(--tide);
+    margin-inline:auto;
+    transition:transform .25s ease, opacity .2s ease;
+  }
+  .hamburger[aria-expanded="true"] span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .hamburger[aria-expanded="true"] span:nth-child(2){ opacity:0; }
+  .hamburger[aria-expanded="true"] span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-panel{
+    display:none;
+    flex-direction:column;
+    gap: var(--space-2);
+    padding: var(--space-2) 0 var(--space-3);
+    border-top:1px solid var(--line);
+  }
+  .mobile-panel a{
+    text-decoration:none;
+    color:var(--tide);
+    font-family:var(--font-display);
+    font-size:1.4rem;
+    font-weight:600;
+  }
+  .mobile-panel.open{ display:flex; }
+
+  /* ===== Hero ===== */
+  .hero{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-4) var(--space-3);
+    align-items:center;
+  }
+  .hero h1{
+    font-size: clamp(2.4rem, 1.9rem + 3.4vw, 4.6rem);
+    max-width:14ch;
+  }
+  .hero p{
+    max-width:46ch;
+    color:#3a3a34;
+    font-size:clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  }
+  .hero-actions{ display:flex; gap:var(--space-2); flex-wrap:wrap; margin-top:var(--space-2); }
+  .hero-art{ width:100%; }
+  .tide-mark{ margin-block-start:var(--space-2); }
+
+  /* wave divider */
+  .wave{ display:block; width:100%; height:auto; margin-top:calc(var(--space-4) * -1); }
+
+  /* ===== Section shell ===== */
+  section{ padding-block: var(--space-4); }
+  .section-head{
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-1);
+    margin-bottom: var(--space-3);
+    max-width:60ch;
+  }
+  .section-head h2{ font-size:clamp(1.8rem, 1.5rem + 1.6vw, 2.6rem); }
+
+  /* ===== Roasts grid ===== */
+  .roasts-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-2);
+  }
+  .roast-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding: var(--space-2);
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-1);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .roast-card:hover{ transform:translateY(-4px); box-shadow:0 14px 30px -18px rgba(11,61,62,0.35); }
+  .roast-card h3{ font-size:1.25rem; }
+  .roast-origin{ font-family:var(--font-mono); font-size:0.75rem; color:var(--kelp); text-transform:uppercase; letter-spacing:0.08em; }
+  .roast-desc{ font-size:0.92rem; color:#4a4a42; flex-grow:1; }
+  .gauge-row{ display:flex; align-items:center; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem; color:#6b6b60; }
+  .gauge{ height:6px; background:#eee7da; border-radius:4px; overflow:hidden; margin-top:4px; }
+  .gauge-fill{ height:100%; background:var(--roast); border-radius:4px; }
+  .roast-price{ font-family:var(--font-mono); font-weight:500; color:var(--tide); margin-top:2px; }
+
+  /* ===== Story (image + text) ===== */
+  .story{
+    display:flex;
+    flex-direction:column;
+    gap: var(--space-3);
+    align-items:center;
+  }
+  .story-art{ flex:1 1 320px; }
+  .story-copy{ flex:1 1 380px; display:flex; flex-direction:column; gap:var(--space-2); }
+  .story-copy p{ color:#3a3a34; }
+  .stat-row{ display:flex; gap:var(--space-3); flex-wrap:wrap; margin-top:var(--space-1); }
+  .stat{ font-family:var(--font-mono); }
+  .stat b{ display:block; font-family:var(--font-display); font-size:1.8rem; color:var(--tide); }
+  .stat span{ font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--kelp); }
+
+  /* ===== Visit / info cards ===== */
+  .visit-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:var(--space-2);
+  }
+  .info-card{
+    background:var(--tide);
+    color:var(--foam);
+    border-radius:var(--radius);
+    padding:var(--space-2);
+    display:flex;
+    flex-direction:column;
+    gap:0.5em;
+  }
+  .info-card h3{ color:var(--foam); font-size:1.1rem; }
+  .info-card .eyebrow{ color:#9fc3ae; }
+  .info-card .eyebrow::before{ background:#9fc3ae; }
+  .info-card p{ margin:0; opacity:0.9; font-size:0.92rem; }
+
+  /* ===== Order CTA band ===== */
+  .band{
+    background:var(--roast);
+    color:var(--foam);
+    border-radius:var(--radius);
+    padding:var(--space-3) var(--space-2);
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-2);
+    align-items:flex-start;
+    text-align:left;
+  }
+  .band h2{ color:var(--foam); font-size:clamp(1.7rem,1.4rem+1.4vw,2.3rem); max-width:16ch; }
+  .band p{ max-width:48ch; opacity:0.85; }
+
+  /* ===== Footer ===== */
+  footer{ border-top:1px solid var(--line); padding-block:var(--space-3); }
+  .footer-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:var(--space-3);
+  }
+  .footer-col h4{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--kelp);
+    margin:0 0 0.7em;
+  }
+  .footer-col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:0.5em; }
+  .footer-col a{ text-decoration:none; font-size:0.92rem; }
+  .footer-bottom{
+    margin-top:var(--space-3);
+    padding-top:var(--space-2);
+    border-top:1px solid var(--line);
+    display:flex; flex-direction:column; gap:0.5em;
+    font-family:var(--font-mono); font-size:0.72rem; color:#7a7a70;
+  }
+
+  /* ===================================================
+     BREAKPOINT: 600px — small tablet / large phone
+     nav switches to hamburger below this; grids gain columns above
+  =================================================== */
+  @media (min-width:600px){
+    .visit-grid{ grid-template-columns:repeat(2,1fr); }
+    .footer-grid{ grid-template-columns:repeat(2,1fr); }
+    .band{ flex-direction:row; align-items:center; justify-content:space-between; text-align:left; }
+  }
+
+  /* ===================================================
+     BREAKPOINT: 780px — nav collapses UNDER this width
+  =================================================== */
+  @media (max-width:780px){
+    .nav-links{ display:none; }
+    .nav-cta .btn--solid{ display:none; }
+    .hamburger{ display:flex; }
+  }
+  @media (min-width:781px){
+    .mobile-panel{ display:none !important; }
+  }
+
+  /* ===================================================
+     BREAKPOINT: 900px — desktop layout kicks in
+  =================================================== */
+  @media (min-width:900px){
+    .hero{ grid-template-columns:1.1fr 0.9fr; padding-block:var(--space-4); }
+    .story{ flex-direction:row; }
+    .story:nth-of-type(even){ flex-direction:row-reverse; }
+    .visit-grid{ grid-template-columns:repeat(4,1fr); }
+    .footer-grid{ grid-template-columns:2fr 1fr 1fr 1fr; }
+  }
+
+  /* ===================================================
+     BREAKPOINT: 1200px — roomier max width already capped by --container
+  =================================================== */
+  @media (min-width:1200px){
+    :root{ --container:1240px; }
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; }
+  }
+
+  /* Visible keyboard focus */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--coral);
+    outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav wrap">
+    <a href="#top" class="logo">TIDAL <span>ROASTERS</span></a>
+    <ul class="nav-links">
+      <li><a href="#roasts">Roasts</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#visit">Visit</a></li>
+      <li><a href="#order">Order</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#order" class="btn btn--solid">Order beans</a>
+      <button class="hamburger" id="hamburgerBtn" aria-expanded="false" aria-controls="mobilePanel" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-panel wrap" id="mobilePanel">
+    <a href="#roasts">Roasts</a>
+    <a href="#story">Story</a>
+    <a href="#visit">Visit</a>
+    <a href="#order" class="btn btn--coral" style="width:fit-content;">Order beans</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div>
+      <p class="eyebrow">Shore-roasted since 2019</p>
+      <h1>Coffee, timed to the tide.</h1>
+      <p>We roast in small batches beside the harbor, logging every drop with the low tide — cooler mornings, slower roasts, brighter cups. No batch over 12kg, ever.</p>
+      <div class="hero-actions">
+        <a href="#roasts" class="btn btn--solid">See this week's roasts</a>
+        <a href="#story" class="btn">Our process</a>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="cupGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0B3D3E"/>
+          <stop offset="100%" stop-color="#123f3d"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="240" cy="380" rx="170" ry="18" fill="#0B3D3E" opacity="0.08"/>
+      <path d="M120 160 H320 L305 320 Q300 350 265 350 H175 Q140 350 135 320 Z" fill="url(#cupGrad)"/>
+      <path d="M320 185 h28 a34 34 0 0 1 0 68 h-20" fill="none" stroke="#0B3D3E" stroke-width="14"/>
+      <ellipse cx="220" cy="160" rx="100" ry="16" fill="#4A2E22"/>
+      <path d="M150 100 q10 -30 -6 -50" fill="none" stroke="#6B8F71" stroke-width="6" stroke-linecap="round"/>
+      <path d="M210 90 q10 -34 -8 -56" fill="none" stroke="#6B8F71" stroke-width="6" stroke-linecap="round"/>
+      <path d="M270 100 q10 -30 -6 -50" fill="none" stroke="#6B8F71" stroke-width="6" stroke-linecap="round"/>
+      <path d="M0 400 Q60 380 120 400 T240 400 T360 400 T480 400 V420 H0 Z" fill="#E4623D" opacity="0.15"/>
+    </svg>
+  </section>
+
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 Q120 10 240 40 T480 40 T720 40 T960 40 T1200 40 T1440 40 V80 H0 Z" fill="var(--tide)" opacity="0.06"/>
+  </svg>
+
+  <section id="roasts" class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">This week's lineup</p>
+      <h2>Four roasts, one tide chart.</h2>
+    </div>
+    <div class="roasts-grid">
+
+      <article class="roast-card">
+        <h3>Low Tide Light</h3>
+        <p class="roast-origin">Yirgacheffe, Ethiopia</p>
+        <p class="roast-desc">Bergamot and stone fruit up front, a floral finish that lingers like sea mist.</p>
+        <div>
+          <div class="gauge-row"><span>Roast level</span><span>Light</span></div>
+          <div class="gauge"><div class="gauge-fill" style="width:28%"></div></div>
+        </div>
+        <p class="roast-price">$19 / 340g</p>
+      </article>
+
+      <article class="roast-card">
+        <h3>Harbor City</h3>
+        <p class="roast-origin">Huila, Colombia</p>
+        <p class="roast-desc">Caramelized sugar, red apple, a clean cocoa snap on the finish.</p>
+        <div>
+          <div class="gauge-row"><span>Roast level</span><span>Medium</span></div>
+          <div class="gauge"><div class="gauge-fill" style="width:55%"></div></div>
+        </div>
+        <p class="roast-price">$18 / 340g</p>
+      </article>
+
+      <article class="roast-card">
+        <h3>Undertow</h3>
+        <p class="roast-origin">Mandheling, Sumatra</p>
+        <p class="roast-desc">Deep cedar and dark chocolate, low acidity, built for a slow morning.</p>
+        <div>
+          <div class="gauge-row"><span>Roast level</span><span>Medium-Dark</span></div>
+          <div class="gauge"><div class="gauge-fill" style="width:72%"></div></div>
+        </div>
+        <p class="roast-price">$17 / 340g</p>
+      </article>
+
+      <article class="roast-card">
+        <h3>Full Moon Dark</h3>
+        <p class="roast-origin">Cerrado, Brazil</p>
+        <p class="roast-desc">Molasses and toasted hazelnut, built to hold its own against milk.</p>
+        <div>
+          <div class="gauge-row"><span>Roast level</span><span>Dark</span></div>
+          <div class="gauge"><div class="gauge-fill" style="width:90%"></div></div>
+        </div>
+        <p class="roast-price">$17 / 340g</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="story" class="wrap">
+    <div class="story">
+      <svg class="story-art" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="10" y="10" width="380" height="300" rx="18" fill="#e7ddc9"/>
+        <circle cx="120" cy="120" r="60" fill="#4A2E22" opacity="0.85"/>
+        <rect x="200" y="80" width="150" height="90" rx="10" fill="#0B3D3E" opacity="0.85"/>
+        <path d="M40 260 Q200 210 360 260" stroke="#6B8F71" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="story-copy">
+        <p class="eyebrow">How we work</p>
+        <h2>Roasted within sight of the water.</h2>
+        <p>Every bag is roasted at our harborside unit in under 48 hours from cupping to shipping. We buy direct from six family farms, and we publish the price we pay for green coffee next to the price we charge for roasted — no gap left unexplained.</p>
+        <div class="stat-row">
+          <div class="stat"><b>6</b><span>Partner farms</span></div>
+          <div class="stat"><b>48hr</b><span>Cup to ship</span></div>
+          <div class="stat"><b>12kg</b><span>Max batch size</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Find us</p>
+      <h2>Two ways to get your fix.</h2>
+    </div>
+    <div class="visit-grid">
+      <div class="info-card">
+        <p class="eyebrow">Harbor bar</p>
+        <h3>Open daily</h3>
+        <p>6:30am – 4pm, 7 days</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Location</p>
+        <h3>Pier 9, Dock Row</h3>
+        <p>Greater Lucknow, India</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Wholesale</p>
+        <h3>Cafés & offices</h3>
+        <p>Standing weekly orders welcome</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Contact</p>
+        <h3>Say hello</h3>
+        <p>hello@tidalroasters.example</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="order" class="wrap">
+    <div class="band">
+      <div>
+        <h2>Get next week's tide chart in your inbox.</h2>
+        <p>New roasts drop every Monday at low tide. Subscribers get first pick before we post to the shop.</p>
+      </div>
+      <a href="#top" class="btn btn--coral">Order beans</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Tidal Roasters</h4>
+        <p style="max-width:32ch; font-size:0.92rem; color:#4a4a42;">Small-batch coffee, roasted harborside. Buy direct, roast fresh, ship fast.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#roasts">This week's roasts</a></li>
+          <li><a href="#order">Subscriptions</a></li>
+          <li><a href="#visit">Wholesale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="#story">Our process</a></li>
+          <li><a href="#visit">Visit the bar</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@tidalroasters.example">hello@tidalroasters.example</a></li>
+          <li><a href="#visit">Pier 9, Dock Row</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Tidal Coffee Roasters. Built for DecodeLabs Project 2 — Responsive Web Layout.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById('hamburgerBtn');
+  const panel = document.getElementById('mobilePanel');
+
+  function closePanel(){
+    panel.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+  }
+
+  btn.addEventListener('click', () => {
+    const isOpen = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  panel.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closePanel);
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 780) closePanel();
+  });
+</script>
+
+</body>
+</html>

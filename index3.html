@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive Web Elements — DecodeLabs Project 3</title>
+<style>
+  :root{
+    --bg: #f3f1ea;
+    --surface: #ffffff;
+    --ink: #1c2321;
+    --ink-soft: #565f5c;
+    --line: #d9d4c7;
+    --accent: #3a6b52;
+    --accent-soft: #e6efe8;
+    --pulse: #c9603f;
+    --radius: 14px;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  [data-theme="dark"]{
+    --bg: #12181a;
+    --surface: #1b2427;
+    --ink: #eef2f0;
+    --ink-soft: #a6b1ad;
+    --line: #303c3f;
+    --accent: #7cc9a0;
+    --accent-soft: #22322a;
+    --pulse: #e2825f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    transition: background .35s ease, color .35s ease;
+    padding: 48px 20px 80px;
+  }
+
+  .wrap{ max-width: 760px; margin: 0 auto; }
+
+  header{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px;
+  }
+
+  h1{
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .theme-toggle{
+    flex-shrink: 0;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 6px 6px 14px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    transition: border-color .2s ease;
+  }
+  .theme-toggle:hover{ border-color: var(--accent); }
+  .theme-toggle .track{
+    width: 40px; height: 22px;
+    background: var(--line);
+    border-radius: 999px;
+    position: relative;
+    transition: background .25s ease;
+  }
+  .theme-toggle .knob{
+    position:absolute; top:2px; left:2px;
+    width:18px; height:18px; border-radius:50%;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: transform .25s ease;
+  }
+  [data-theme="dark"] .theme-toggle .track{ background: var(--accent); }
+  [data-theme="dark"] .theme-toggle .knob{ transform: translateX(18px); }
+
+  section{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 26px;
+    margin-bottom: 24px;
+    transition: background .35s ease, border-color .35s ease;
+  }
+
+  .section-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0 0 4px;
+  }
+
+  h2{
+    font-size: 19px;
+    margin: 0 0 18px;
+  }
+
+  /* ---- Counter ---- */
+  .counter-row{
+    display:flex;
+    align-items:center;
+    gap: 18px;
+  }
+  .counter-btn{
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 20px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease;
+  }
+  .counter-btn:hover{ background: var(--accent); color: var(--surface); }
+  .counter-btn:active{ transform: scale(0.92); }
+
+  #counterValue{
+    font-family: var(--mono);
+    font-size: 34px;
+    min-width: 64px;
+    text-align: center;
+  }
+
+  #counterValue.pulse{
+    animation: pulse .3s ease;
+  }
+  @keyframes pulse{
+    0%{ color: var(--pulse); transform: scale(1.15); }
+    100%{ color: var(--ink); transform: scale(1); }
+  }
+
+  .reset-link{
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .reset-link:hover{ color: var(--pulse); }
+
+  /* ---- FAQ accordion ---- */
+  .faq-item{
+    border-top: 1px solid var(--line);
+  }
+  .faq-item:last-child{ border-bottom: 1px solid var(--line); }
+
+  .faq-question{
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 16px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--sans);
+  }
+
+  .faq-question .icon{
+    font-family: var(--mono);
+    color: var(--accent);
+    transition: transform .25s ease;
+    flex-shrink: 0;
+  }
+  .faq-item.is-open .faq-question .icon{ transform: rotate(45deg); }
+
+  .faq-answer{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+  }
+  .faq-item.is-open .faq-answer{ max-height: 200px; }
+
+  .faq-answer p{
+    margin: 0 4px 16px;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ---- Log ---- */
+  .log-box{
+    background: var(--bg);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    max-height: 130px;
+    overflow-y: auto;
+  }
+  .log-box div{ padding: 2px 0; }
+  .log-box span.tag{ color: var(--accent); }
+
+  footer{
+    text-align:center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 40px;
+    letter-spacing: .05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">DecodeLabs · Project 3</p>
+      <h1>Interactive Web Elements</h1>
+    </div>
+
+    <!-- Requirement: toggle -->
+    <button class="theme-toggle js-theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+      <span id="themeLabel">Light</span>
+      <span class="track"><span class="knob"></span></span>
+    </button>
+  </header>
+
+  <!-- ===================== SECTION 1: COUNTER ===================== -->
+  <section>
+    <p class="section-label">01 · State + Buttons</p>
+    <h2>Score Counter</h2>
+    <div class="counter-row">
+      <button class="counter-btn js-decrement" id="decrementBtn" aria-label="Decrease">−</button>
+      <span id="counterValue">0</span>
+      <button class="counter-btn js-increment" id="incrementBtn" aria-label="Increase">+</button>
+      <button class="reset-link js-reset" id="resetBtn">reset</button>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 2: FAQ ACCORDION ===================== -->
+  <section>
+    <p class="section-label">02 · Dynamic Content</p>
+    <h2>Frequently Asked</h2>
+
+    <div id="faqList">
+      <div class="faq-item js-faq-item" data-id="1">
+        <button class="faq-question js-faq-toggle">
+          What makes this "interactive"?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Every element on this page listens for a real event — a click — and updates the DOM in response, instead of showing static text.</p>
+        </div>
+      </div>
+
+      <div class="faq-item js-faq-item" data-id="2">
+        <button class="faq-question js-faq-toggle">
+          Is my theme choice remembered?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>Yes. The toggle saves your preference to localStorage, so refreshing the page keeps your chosen theme — a small taste of persistent state.</p>
+        </div>
+      </div>
+
+      <div class="faq-item js-faq-item" data-id="3">
+        <button class="faq-question js-faq-toggle">
+          Why textContent instead of innerHTML?
+          <span class="icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <p>textContent writes plain text safely. innerHTML parses whatever you give it as markup, which opens the door to XSS if that content ever comes from a user.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 3: EVENT LOG ===================== -->
+  <section>
+    <p class="section-label">03 · The IPO Loop, Visible</p>
+    <h2>Event Log</h2>
+    <div class="log-box" id="eventLog">
+      <div><span class="tag">[ready]</span> waiting for input…</div>
+    </div>
+  </section>
+
+  <footer>Input → Process → Output — built with vanilla JS</footer>
+</div>
+
+<script>
+  /* ============================================================
+     PHASE 1 — SENSORY RECEPTORS
+     Grab references to every node we plan to talk to.
+     const is used everywhere here: these bindings never get
+     reassigned, only the DOM nodes' own properties change.
+     ============================================================ */
+  const themeToggle   = document.querySelector('.js-theme-toggle');
+  const themeLabel    = document.getElementById('themeLabel');
+  const incrementBtn  = document.querySelector('.js-increment');
+  const decrementBtn  = document.querySelector('.js-decrement');
+  const resetBtn      = document.querySelector('.js-reset');
+  const counterValue  = document.getElementById('counterValue');
+  const faqItems      = document.querySelectorAll('.js-faq-item');
+  const eventLog      = document.getElementById('eventLog');
+
+  /* ============================================================
+     PHASE 2 — STATE
+     A single source of truth. The UI is always a reflection
+     of this object, never the other way around.
+     ============================================================ */
+  let count = 0; // let, because this value is expected to mutate
+
+  /* Small helper: writes a line to the on-page event log using
+     textContent so nothing is ever parsed as HTML. */
+  function logEvent(message) {
+    const entry = document.createElement('div');
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = '[event] ';
+    entry.appendChild(tag);
+    entry.appendChild(document.createTextNode(message));
+    eventLog.prepend(entry);
+  }
+
+  /* ============================================================
+     FEATURE 1 — DARK MODE TOGGLE (Input → Process → Output)
+     ============================================================ */
+  function applyTheme(theme) {
+    // OUTPUT: mutate the DOM to reflect the new state
+    document.documentElement.setAttribute('data-theme', theme);
+    themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
+  }
+
+  function toggleTheme() {
+    // PROCESS: read current state, compute the next state
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('dl-theme', next);
+    logEvent(`theme switched to ${next}`);
+  }
+
+  // Restore saved theme on load
+  const savedTheme = localStorage.getItem('dl-theme') || 'light';
+  applyTheme(savedTheme);
+
+  // INPUT: wire the nerve
+  themeToggle.addEventListener('click', toggleTheme);
+
+  /* ============================================================
+     FEATURE 2 — COUNTER
+     ============================================================ */
+  function renderCount() {
+    // OUTPUT: textContent only, never innerHTML
+    counterValue.textContent = count;
+    counterValue.classList.remove('pulse');
+    void counterValue.offsetWidth; // restart animation
+    counterValue.classList.add('pulse');
+  }
+
+  incrementBtn.addEventListener('click', function () {
+    count += 1;               // PROCESS
+    renderCount();             // OUTPUT
+    logEvent(`counter incremented → ${count}`);
+  });
+
+  decrementBtn.addEventListener('click', function () {
+    count -= 1;
+    renderCount();
+    logEvent(`counter decremented → ${count}`);
+  });
+
+  resetBtn.addEventListener('click', function () {
+    count = 0;
+    renderCount();
+    logEvent('counter reset → 0');
+  });
+
+  /* ============================================================
+     FEATURE 3 — FAQ ACCORDION (dynamic content update)
+     classList.toggle drives the visual state; CSS handles the
+     actual height transition.
+     ============================================================ */
+  faqItems.forEach(function (item) {
+    const question = item.querySelector('.js-faq-toggle');
+
+    question.addEventListener('click', function () {
+      const isOpen = item.classList.contains('is-open');
+
+      // Close any other open item first (accordion behaviour)
+      faqItems.forEach(function (other) {
+        other.classList.remove('is-open');
+      });
+
+      // Re-open this one only if it wasn't already open
+      if (!isOpen) {
+        item.classList.add('is-open');
+      }
+
+      logEvent(`faq #${item.dataset.id} ${!isOpen ? 'opened' : 'closed'}`);
+    });
+  });
+</script>
+
+</body>
+</html>

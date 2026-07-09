@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Discover Dubai</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+background:#f5f7fa;
+color:#333;
+line-height:1.6;
+}
+
+/* HEADER */
+
+header{
+background:#0f172a;
+color:white;
+padding:20px 0;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+header h1{
+font-size:2rem;
+}
+
+/* HERO */
+
+.hero{
+height:90vh;
+background:
+linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.5)),
+url("https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80");
+
+background-size:cover;
+background-position:center;
+
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+
+color:white;
+padding:20px;
+}
+
+.hero-content h2{
+font-size:4rem;
+margin-bottom:20px;
+}
+
+.hero-content p{
+font-size:1.2rem;
+max-width:700px;
+margin:auto;
+}
+
+/* SECTION */
+
+section{
+padding:80px 10%;
+}
+
+.section-title{
+text-align:center;
+font-size:2.5rem;
+margin-bottom:40px;
+color:#0f172a;
+}
+
+/* ABOUT */
+
+.about{
+background:white;
+border-radius:15px;
+padding:40px;
+box-shadow:0 5px 20px rgba(0,0,0,0.08);
+}
+
+/* ATTRACTIONS */
+
+.attractions{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:30px;
+}
+
+.card{
+background:white;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 8px 25px rgba(0,0,0,0.1);
+transition:0.4s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+}
+
+.card-content{
+padding:20px;
+}
+
+.card-content h3{
+margin-bottom:10px;
+color:#2563eb;
+}
+
+/* GALLERY */
+
+.gallery{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.gallery img{
+width:100%;
+height:250px;
+object-fit:cover;
+border-radius:15px;
+transition:0.4s;
+}
+
+.gallery img:hover{
+transform:scale(1.05);
+}
+
+/* FACTS */
+
+.facts{
+background:linear-gradient(135deg,#0f172a,#2563eb);
+color:white;
+border-radius:20px;
+}
+
+.fact-container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+text-align:center;
+}
+
+.fact h3{
+font-size:3rem;
+}
+
+/* CONTACT */
+
+.contact{
+background:white;
+border-radius:15px;
+padding:40px;
+box-shadow:0 5px 20px rgba(0,0,0,0.08);
+text-align:center;
+}
+
+/* FOOTER */
+
+footer{
+background:#0f172a;
+color:white;
+text-align:center;
+padding:20px;
+margin-top:40px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+.hero-content h2{
+font-size:2.5rem;
+}
+
+.section-title{
+font-size:2rem;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>Discover Dubai</h1>
+</header>
+
+<section class="hero">
+
+<div class="hero-content">
+
+<h2>Welcome to Dubai</h2>
+
+<p>
+Explore one of the world's most luxurious cities, famous for futuristic architecture,
+desert adventures, shopping festivals, and unforgettable experiences.
+</p>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 class="section-title">About Dubai</h2>
+
+<div class="about">
+
+<p>
+Dubai is one of the most popular tourist destinations in the world. Located in the United Arab Emirates,
+it is known for iconic skyscrapers, luxury hotels, artificial islands, world-class shopping,
+and vibrant nightlife. Dubai combines modern innovation with rich Arabian culture,
+making it a unique destination for travelers.
+</p>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 class="section-title">Top Attractions</h2>
+
+<div class="attractions">
+
+<div class="card">
+
+<img src="https://images.unsplash.com/photo-1582672060674-bc2bd808a8b5?auto=format&fit=crop&w=800&q=80"
+alt="Burj Khalifa">
+
+<div class="card-content">
+
+<h3>Burj Khalifa</h3>
+
+<p>
+The tallest building in the world offering breathtaking city views.
+</p>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<img src="https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?auto=format&fit=crop&w=800&q=80"
+alt="Palm Jumeirah">
+
+<div class="card-content">
+
+<h3>Palm Jumeirah</h3>
+
+<p>
+A stunning man-made island shaped like a palm tree.
+</p>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<img src="https://images.unsplash.com/photo-1596541223130-5d31a73fb6c6?auto=format&fit=crop&w=800&q=80"
+alt="Dubai Mall">
+
+<div class="card-content">
+
+<h3>Dubai Mall</h3>
+
+<p>
+One of the largest shopping and entertainment centers in the world.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 class="section-title">Gallery</h2>
+
+<div class="gallery">
+
+<img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=900&q=80" alt="Dubai">
+
+<img src="https://images.unsplash.com/photo-1546412414-8035e1776c9a?auto=format&fit=crop&w=900&q=80" alt="Dubai Marina">
+
+<img src="https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=900&q=80" alt="Dubai Skyline">
+
+<img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80" alt="Dubai City">
+
+</div>
+
+</section>
+
+<section class="facts">
+
+<h2 class="section-title" style="color:white;">
+Dubai in Numbers
+</h2>
+
+<div class="fact-container">
+
+<div class="fact">
+<h3>16M+</h3>
+<p>Tourists Every Year</p>
+</div>
+
+<div class="fact">
+<h3>828m</h3>
+<p>Burj Khalifa Height</p>
+</div>
+
+<div class="fact">
+<h3>200+</h3>
+<p>Nationalities Living Here</p>
+</div>
+
+</div>
+
+</section>
+
+<section>
+
+<h2 class="section-title">Travel Information</h2>
+
+<div class="contact">
+
+<p><strong>Location:</strong> United Arab Emirates</p>
+
+<p><strong>Best Time to Visit:</strong> November – March</p>
+
+<p><strong>Currency:</strong> UAE Dirham (AED)</p>
+
+<p><strong>Language:</strong> Arabic & English</p>
+
+<p><strong>Famous For:</strong> Luxury Tourism, Desert Safari, Shopping & Architecture</p>
+
+</div>
+
+</section>
+
+<footer>
+
+<p>© 2026 Discover Dubai | Frontend Development Project</p>
+
+</footer>
+
+</body>
+</html>

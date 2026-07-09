@@ -1,0 +1,703 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Architecture of Trust — Form Validation Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1930;
+    --bg-deep:#071426;
+    --panel:#0f2340;
+    --panel-2:#0c1d38;
+    --line:rgba(140,200,255,0.14);
+    --line-strong:rgba(140,200,255,0.28);
+    --ink:#e9f2ff;
+    --ink-dim:#93a9c7;
+    --ink-faint:#5d7599;
+    --cyan:#4cc9f0;
+    --cyan-dim:rgba(76,201,240,0.35);
+    --red:#ff5d6c;
+    --red-dim:rgba(255,93,108,0.15);
+    --green:#23d18b;
+    --green-dim:rgba(35,209,139,0.15);
+    --blue:#5b8dff;
+    --amber:#ffb454;
+    --radius:10px;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(76,201,240,0.10), transparent 60%),
+      var(--bg-deep);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    min-height:100vh;
+  }
+
+  .page{
+    position:relative;
+    max-width:760px;
+    margin:0 auto;
+    padding:64px 24px 96px;
+  }
+
+  .grid-overlay{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:48px 48px;
+    -webkit-mask-image:radial-gradient(ellipse 900px 700px at 50% 0%, black, transparent 75%);
+    mask-image:radial-gradient(ellipse 900px 700px at 50% 0%, black, transparent 75%);
+    opacity:0.6;
+    z-index:0;
+  }
+
+  .page > *{position:relative; z-index:1;}
+
+  /* ---------- Hero ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:0.14em;
+    color:var(--cyan);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+  }
+
+  h1{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:clamp(30px, 5vw, 42px);
+    line-height:1.08;
+    letter-spacing:-0.02em;
+    margin:0 0 14px;
+  }
+  h1 .accent{
+    color:var(--cyan);
+    font-style:italic;
+    font-weight:600;
+  }
+
+  .sub{
+    color:var(--ink-dim);
+    font-size:16px;
+    max-width:56ch;
+    margin:0 0 36px;
+  }
+
+  /* ---------- Pipeline strip ---------- */
+  .pipeline{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:var(--panel-2);
+    margin-bottom:52px;
+  }
+  .stage{
+    flex:1;
+    padding:16px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    border-right:1px solid var(--line);
+    transition:background 0.4s ease, box-shadow 0.4s ease;
+  }
+  .stage:last-child{border-right:none;}
+  .stage-num{
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--ink-faint);
+    letter-spacing:0.08em;
+  }
+  .stage-name{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:13px;
+    color:var(--ink);
+  }
+  .stage-label{
+    font-size:11.5px;
+    color:var(--ink-faint);
+  }
+  .stage.active{
+    background:linear-gradient(180deg, rgba(76,201,240,0.14), transparent);
+    box-shadow:inset 0 -2px 0 var(--cyan);
+  }
+  .stage.active .stage-num,
+  .stage.active .stage-name{color:var(--cyan);}
+  .stage.done{box-shadow:inset 0 -2px 0 var(--green);}
+  .stage.done .stage-num,
+  .stage.done .stage-name{color:var(--green);}
+  .stage.fail{box-shadow:inset 0 -2px 0 var(--red);}
+  .stage.fail .stage-num,
+  .stage.fail .stage-name{color:var(--red);}
+
+  /* ---------- Checkpoint panel ---------- */
+  .checkpoint{
+    border:1px solid var(--line-strong);
+    border-radius:14px;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    padding:32px;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+  }
+
+  .checkpoint-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    padding-bottom:22px;
+    margin-bottom:26px;
+    border-bottom:1px dashed var(--line);
+  }
+  .status-dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--ink-faint);
+    box-shadow:0 0 0 rgba(0,0,0,0);
+    transition:background 0.3s, box-shadow 0.3s;
+    flex-shrink:0;
+  }
+  .status-dot.pending{background:var(--amber); box-shadow:0 0 8px var(--amber);}
+  .status-dot.blocked{background:var(--red); box-shadow:0 0 8px var(--red);}
+  .status-dot.clear{background:var(--green); box-shadow:0 0 8px var(--green);}
+  #engineStatusText{color:var(--ink);}
+
+  form{display:flex; flex-direction:column; gap:22px;}
+
+  .field{display:flex; flex-direction:column; gap:8px;}
+
+  .field-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+
+  label{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.04em;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+  }
+
+  .gate-tag{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    padding:2px 7px;
+    border-radius:99px;
+    border:1px solid var(--line);
+    color:var(--ink-faint);
+    transition:all 0.25s ease;
+  }
+  .gate-tag.pass{color:var(--green); border-color:rgba(35,209,139,0.4); background:var(--green-dim);}
+  .gate-tag.fail{color:var(--red); border-color:rgba(255,93,108,0.4); background:var(--red-dim);}
+
+  input{
+    font-family:var(--sans);
+    font-size:15px;
+    color:var(--ink);
+    background:var(--bg-deep);
+    border:1px solid var(--line-strong);
+    border-radius:8px;
+    padding:12px 14px;
+    outline:none;
+    transition:border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  input::placeholder{color:var(--ink-faint);}
+  input:focus-visible{
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(76,201,240,0.18);
+  }
+  input[aria-invalid="true"]{
+    border-color:var(--red);
+  }
+  input[aria-invalid="true"]:focus-visible{
+    box-shadow:0 0 0 3px var(--red-dim);
+  }
+  input.valid{
+    border-color:var(--green);
+  }
+
+  .error{
+    display:none;
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--red);
+    margin:0;
+    padding-left:2px;
+  }
+  .error.show{display:flex; align-items:center; gap:6px;}
+  .error.show::before{content:'✕'; font-size:11px;}
+
+  .hint{
+    font-size:12.5px;
+    color:var(--ink-faint);
+    margin:0;
+  }
+
+  /* password gate checklist */
+  .gates{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:6px 14px;
+    margin-top:4px;
+    padding:12px 14px;
+    background:var(--bg-deep);
+    border:1px solid var(--line);
+    border-radius:8px;
+  }
+  .gate{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    color:var(--ink-faint);
+    font-family:var(--mono);
+    transition:color 0.2s ease;
+  }
+  .gate .dot{
+    width:14px;height:14px;
+    border-radius:50%;
+    border:1.5px solid var(--ink-faint);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:9px;
+    flex-shrink:0;
+    transition:all 0.2s ease;
+  }
+  .gate.ok{color:var(--green);}
+  .gate.ok .dot{border-color:var(--green); background:var(--green-dim); color:var(--green);}
+  .gate.ok .dot::after{content:'✓';}
+
+  button[type="submit"]{
+    font-family:var(--mono);
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--bg-deep);
+    background:var(--cyan);
+    border:none;
+    border-radius:8px;
+    padding:14px 20px;
+    cursor:pointer;
+    margin-top:6px;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+  }
+  button[type="submit"]:hover{
+    box-shadow:0 8px 24px -8px rgba(76,201,240,0.6);
+    transform:translateY(-1px);
+  }
+  button[type="submit"]:active{transform:translateY(0);}
+  button[type="submit"]:focus-visible{
+    outline:3px solid var(--ink);
+    outline-offset:2px;
+  }
+
+  .banner{
+    display:none;
+    align-items:flex-start;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:12px 14px;
+    border-radius:8px;
+    margin-top:4px;
+  }
+  .banner.show{display:flex;}
+  .banner.error{background:var(--red-dim); color:var(--red); border:1px solid rgba(255,93,108,0.35);}
+  .banner.success{background:var(--green-dim); color:var(--green); border:1px solid rgba(35,209,139,0.35);}
+
+  .payload-panel{
+    margin-top:26px;
+    border-top:1px dashed var(--line);
+    padding-top:22px;
+  }
+  .payload-head{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .payload-head::before{content:'{ }';}
+  pre#payloadOutput{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink);
+    background:var(--bg-deep);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+    overflow-x:auto;
+    margin:0;
+    line-height:1.6;
+  }
+  pre#payloadOutput .k{color:var(--cyan);}
+  pre#payloadOutput .v{color:var(--green);}
+
+  footer{
+    text-align:center;
+    margin-top:40px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-faint);
+    letter-spacing:0.05em;
+  }
+
+  @media (max-width:560px){
+    .pipeline{flex-wrap:wrap;}
+    .stage{flex:1 1 50%; border-bottom:1px solid var(--line);}
+    .gates{grid-template-columns:1fr;}
+    .checkpoint{padding:22px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">DecodeLabs · Project 4 · Optional Mastery Phase</div>
+    <h1>The Architecture of <span class="accent">Trust</span></h1>
+    <p class="sub">A form is a checkpoint, not a collection of boxes. Structure the input, shield the state, scan the payload, then communicate the outcome — clearly, and to everyone.</p>
+
+    <div class="pipeline" id="pipeline">
+      <div class="stage done" data-stage="structure">
+        <span class="stage-num">01</span>
+        <span class="stage-name">Structure</span>
+        <span class="stage-label">Semantic HTML</span>
+      </div>
+      <div class="stage done" data-stage="shield">
+        <span class="stage-num">02</span>
+        <span class="stage-name">Shield</span>
+        <span class="stage-label">preventDefault()</span>
+      </div>
+      <div class="stage" data-stage="scan">
+        <span class="stage-num">03</span>
+        <span class="stage-name">Scan</span>
+        <span class="stage-label">Regex gates</span>
+      </div>
+      <div class="stage" data-stage="communicate">
+        <span class="stage-num">04</span>
+        <span class="stage-name">Communicate</span>
+        <span class="stage-label">ARIA feedback</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkpoint">
+    <div class="checkpoint-head">
+      <span class="status-dot" id="statusDot"></span>
+      <span>Engine status: <strong id="engineStatusText">Awaiting input</strong></span>
+    </div>
+
+    <form id="trustForm" novalidate>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="name">Full name</label>
+        </div>
+        <input type="text" id="name" name="name" placeholder="Ada Lovelace"
+               aria-describedby="name-error" required>
+        <p class="error" id="name-error" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="email">Email address</label>
+        </div>
+        <input type="email" id="email" name="email" placeholder="ada@decodelabs.tech"
+               aria-describedby="email-error" required>
+        <p class="hint">We check the syntax here. Only your inbox can confirm the rest.</p>
+        <p class="error" id="email-error" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="password">Password</label>
+        </div>
+        <input type="password" id="password" name="password" placeholder="••••••••"
+               aria-describedby="password-error password-gates" required>
+
+        <div class="gates" id="password-gates" aria-hidden="true">
+          <div class="gate" data-gate="length"><span class="dot"></span> 8+ characters</div>
+          <div class="gate" data-gate="upper"><span class="dot"></span> Uppercase letter</div>
+          <div class="gate" data-gate="lower"><span class="dot"></span> Lowercase letter</div>
+          <div class="gate" data-gate="digit"><span class="dot"></span> Number</div>
+          <div class="gate" data-gate="special"><span class="dot"></span> Special character</div>
+        </div>
+
+        <p class="error" id="password-error" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="confirmPassword">Confirm password</label>
+        </div>
+        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••"
+               aria-describedby="confirm-error" required>
+        <p class="error" id="confirm-error" aria-live="polite" aria-atomic="true"></p>
+      </div>
+
+      <button type="submit">Transmit payload →</button>
+
+      <div class="banner error" id="formErrorBanner" role="alert"></div>
+      <div class="banner success" id="formSuccessBanner" role="status"></div>
+    </form>
+
+    <div class="payload-panel" id="payloadPanel" hidden>
+      <div class="payload-head">Packaged JSON payload</div>
+      <pre id="payloadOutput"></pre>
+    </div>
+  </main>
+
+  <footer>Built to spec — IPO pipeline · HTML5 constraints + custom regex · aria-invalid / aria-describedby / aria-live="polite"</footer>
+
+</div>
+
+<script>
+(function(){
+  const form = document.getElementById('trustForm');
+  const fields = {
+    name: document.getElementById('name'),
+    email: document.getElementById('email'),
+    password: document.getElementById('password'),
+    confirmPassword: document.getElementById('confirmPassword'),
+  };
+  const errors = {
+    name: document.getElementById('name-error'),
+    email: document.getElementById('email-error'),
+    password: document.getElementById('password-error'),
+    confirmPassword: document.getElementById('confirm-error'),
+  };
+
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('engineStatusText');
+  const scanStage = document.querySelector('.stage[data-stage="scan"]');
+  const commStage = document.querySelector('.stage[data-stage="communicate"]');
+  const formErrorBanner = document.getElementById('formErrorBanner');
+  const formSuccessBanner = document.getElementById('formSuccessBanner');
+  const payloadPanel = document.getElementById('payloadPanel');
+  const payloadOutput = document.getElementById('payloadOutput');
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PASSWORD_GATES = {
+    length:  { test: v => v.length >= 8,              label: '8+ characters' },
+    upper:   { test: v => /[A-Z]/.test(v),             label: 'an uppercase letter' },
+    lower:   { test: v => /[a-z]/.test(v),             label: 'a lowercase letter' },
+    digit:   { test: v => /[0-9]/.test(v),             label: 'a number' },
+    special: { test: v => /[!@#$%^&*()_\-+={}[\]:;"'<>,.?/~`|\\]/.test(v), label: 'a special character' },
+  };
+
+  function setEngineStatus(state, label){
+    statusDot.className = 'status-dot ' + state;
+    statusText.textContent = label;
+  }
+
+  function setFieldError(name, message){
+    const input = fields[name];
+    const errorEl = errors[name];
+    if (message){
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.remove('valid');
+      errorEl.textContent = message;
+      errorEl.classList.add('show');
+    } else {
+      input.setAttribute('aria-invalid', 'false');
+      input.classList.add('valid');
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+    }
+  }
+
+  function validateName(showError){
+    const v = fields.name.value.trim();
+    let message = '';
+    if (v.length === 0) message = 'Name is required.';
+    else if (v.length < 2) message = 'Name must be at least 2 characters.';
+    if (showError) setFieldError('name', message);
+    return message === '';
+  }
+
+  function validateEmail(showError){
+    const v = fields.email.value.trim();
+    let message = '';
+    if (v.length === 0) message = 'Email is required.';
+    else if (!EMAIL_RE.test(v)) message = 'Enter a valid email address (e.g. name@domain.com).';
+    if (showError) setFieldError('email', message);
+    return message === '';
+  }
+
+  function passwordGateResults(){
+    const v = fields.password.value;
+    const results = {};
+    for (const key in PASSWORD_GATES){
+      results[key] = PASSWORD_GATES[key].test(v);
+    }
+    return results;
+  }
+
+  function updateGateChecklist(){
+    const results = passwordGateResults();
+    for (const key in results){
+      const el = document.querySelector('.gate[data-gate="' + key + '"]');
+      el.classList.toggle('ok', results[key]);
+    }
+  }
+
+  function validatePassword(showError){
+    const v = fields.password.value;
+    const results = passwordGateResults();
+    const failed = Object.keys(results).filter(k => !results[k]);
+    let message = '';
+    if (v.length === 0) message = 'Password is required.';
+    else if (failed.length > 0) {
+      message = 'Missing: ' + failed.map(k => PASSWORD_GATES[k].label).join(', ') + '.';
+    }
+    if (showError) setFieldError('password', message);
+    return message === '';
+  }
+
+  function validateConfirm(showError){
+    const v = fields.confirmPassword.value;
+    let message = '';
+    if (v.length === 0) message = 'Please confirm your password.';
+    else if (v !== fields.password.value) message = 'Passwords do not match.';
+    if (showError) setFieldError('confirmPassword', message);
+    return message === '';
+  }
+
+  // Live (silent) feedback while typing — no ARIA interruption
+  fields.password.addEventListener('input', updateGateChecklist);
+
+  // "Polite" feedback: only announce once the user pauses (blur) or submits
+  fields.name.addEventListener('blur', () => validateName(true));
+  fields.email.addEventListener('blur', () => validateEmail(true));
+  fields.password.addEventListener('blur', () => validatePassword(true));
+  fields.confirmPassword.addEventListener('blur', () => validateConfirm(true));
+
+  // Once a field is corrected, clear its error immediately rather than waiting
+  fields.name.addEventListener('input', () => { if (fields.name.getAttribute('aria-invalid') === 'true') validateName(true); });
+  fields.email.addEventListener('input', () => { if (fields.email.getAttribute('aria-invalid') === 'true') validateEmail(true); });
+  fields.password.addEventListener('input', () => { if (fields.password.getAttribute('aria-invalid') === 'true') validatePassword(true); });
+  fields.confirmPassword.addEventListener('input', () => { if (fields.confirmPassword.getAttribute('aria-invalid') === 'true') validateConfirm(true); });
+
+  fields.password.addEventListener('input', () => {
+    if (fields.confirmPassword.value.length > 0) validateConfirm(true);
+  });
+
+  form.addEventListener('submit', function(event){
+    event.preventDefault(); // Phase 2 — Shield: stop the default refresh / memory wipe
+
+    scanStage.classList.add('active');
+    setEngineStatus('pending', 'Scanning payload…');
+    formSuccessBanner.classList.remove('show');
+    payloadPanel.hidden = true;
+
+    // Phase 3 — Scan: run every gate, regardless of order fields were touched
+    const nameOK = validateName(true);
+    const emailOK = validateEmail(true);
+    const passwordOK = validatePassword(true);
+    const confirmOK = validateConfirm(true);
+    const allValid = nameOK && emailOK && passwordOK && confirmOK;
+
+    scanStage.classList.remove('active');
+
+    // Phase 4 — Communicate: dynamic, accessible feedback
+    commStage.classList.add('active');
+
+    if (!allValid){
+      scanStage.classList.add('fail');
+      commStage.classList.remove('done');
+      commStage.classList.add('fail');
+      setEngineStatus('blocked', 'Submission blocked');
+      formErrorBanner.textContent = 'Submission blocked: please correct the highlighted fields before continuing.';
+      formErrorBanner.classList.add('show');
+
+      const firstInvalid = Object.keys(fields).find(k => fields[k].getAttribute('aria-invalid') === 'true');
+      if (firstInvalid) fields[firstInvalid].focus();
+      return;
+    }
+
+    scanStage.classList.remove('fail');
+    scanStage.classList.add('done');
+    commStage.classList.remove('fail');
+    commStage.classList.add('done');
+    formErrorBanner.classList.remove('show');
+    setEngineStatus('clear', 'Payload transmitted');
+
+    formSuccessBanner.textContent = 'Success: all gates passed. Payload transmitted.';
+    formSuccessBanner.classList.add('show');
+
+    const payload = {
+      name: fields.name.value.trim(),
+      email: fields.email.value.trim(),
+      password: '•'.repeat(fields.password.value.length) + '  (masked — never logged in plaintext)',
+      submittedAt: new Date().toISOString(),
+    };
+
+    payloadOutput.innerHTML =
+`{
+  <span class="k">"name"</span>: <span class="v">"${escapeHtml(payload.name)}"</span>,
+  <span class="k">"email"</span>: <span class="v">"${escapeHtml(payload.email)}"</span>,
+  <span class="k">"password"</span>: <span class="v">"${escapeHtml(payload.password)}"</span>,
+  <span class="k">"submittedAt"</span>: <span class="v">"${payload.submittedAt}"</span>
+}`;
+    payloadPanel.hidden = false;
+  });
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[s]));
+  }
+
+  setEngineStatus('pending', 'Awaiting input');
+})();
+</script>
+
+</body>
+</html>
